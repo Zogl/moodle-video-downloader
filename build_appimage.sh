@@ -166,6 +166,25 @@ exec "$HERE/usr/bin/python3" "$HERE/usr/app/moodle_downloader_gui.py" "$@"
 EOF
 chmod +x "$APPDIR/AppRun"
 
+echo "==> 6b/7  Sanitize: strip locally compiled bytecode and build-path leaks"
+# Python recompiles source as needed at runtime; removing the locally built
+# .pyc files (which embed the absolute build path in their metadata) keeps the
+# builder's username/paths out of the published image and shrinks it a little.
+find "$APPDIR/usr/lib/python3.12/site-packages" -type d -name __pycache__ \
+     -prune -exec rm -rf {} + 2>/dev/null || true
+# The console-script wrapper is unused at runtime (we import playwright as a
+# module); give it a portable shebang instead of the absolute build python.
+if [ -f "$APPDIR/usr/bin/playwright" ]; then
+  sed -i '1s|^#!.*|#!/usr/bin/env python3|' "$APPDIR/usr/bin/playwright"
+fi
+# Playwright records the absolute driver path in its .links registry; rewrite
+# the build path to a neutral placeholder (the driver is located via the
+# package itself, so this hint does not need to be a real path).
+if [ -d "$APPDIR/usr/playwright/.links" ]; then
+  grep -rIl -- "$APPDIR" "$APPDIR/usr/playwright/.links" 2>/dev/null | \
+    while read -r f; do sed -i "s|$APPDIR|/app|g" "$f"; done
+fi
+
 echo "==> 7/7  Fetch appimagetool and package"
 AIT="$DL/appimagetool-x86_64.AppImage"
 if [ ! -s "$AIT" ]; then
