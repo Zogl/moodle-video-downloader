@@ -47,30 +47,23 @@ all appear as separate rows. You can also paste a link manually via "Add".
 
 ## Download
 
-Grab the build for your OS from the [latest release](https://github.com/Zogl/moodle-video-downloader/releases/latest).
-Every build is self-contained (bundles Python, Chromium and ffmpeg) - nothing
-needs to be installed.
-
 ### Linux (AppImage)
+
+Grab `Moodle_Video_Downloader-x86_64.AppImage` from the
+[latest release](https://github.com/Zogl/moodle-video-downloader/releases/latest).
+It is self-contained (bundles Python, Chromium and ffmpeg) - nothing needs to be
+installed:
 
 ```bash
 chmod +x Moodle_Video_Downloader-x86_64.AppImage
 ./Moodle_Video_Downloader-x86_64.AppImage
 ```
 
-### Windows
+### Windows / macOS
 
-Download `MoodleVideoDownloader-Windows-x64.zip`, unzip it, and run
-`MoodleVideoDownloader.exe`. The app is unsigned, so Windows SmartScreen may warn
-on first launch - choose "More info" -> "Run anyway".
-
-### macOS
-
-Download `MoodleVideoDownloader-macOS-x64.zip`, unzip it, and move
-`MoodleVideoDownloader.app` to Applications. The app is unsigned, so on first
-launch right-click it and choose "Open" (or run
-`xattr -dr com.apple.quarantine MoodleVideoDownloader.app`). The macOS build is
-x86_64 and runs on Apple Silicon via Rosetta.
+Planned, not yet released. The build tooling is already in the repo
+(`build_desktop.py` and `.github/workflows/release.yml`), so these builds can be
+produced later - see "Building yourself" below.
 
 ## Without the AppImage (development)
 
@@ -95,23 +88,23 @@ FUSE and internet access. The script downloads a relocatable Python
 ffmpeg's complete shared-library closures (verified for completeness), and
 packages everything with `appimagetool`.
 
-Windows / macOS (run on the target OS):
+Windows / macOS (run on the target OS) - experimental, not yet released:
 
 ```bash
 pip install playwright pyinstaller
 python build_desktop.py   # output in dist/
 ```
 
-The Windows and macOS releases are built automatically on GitHub-hosted runners
-by `.github/workflows/release.yml`: push a tag like `v1.2.3` (or run the workflow
-by hand against an existing tag) and the built apps are attached to that release.
+The `.github/workflows/release.yml` workflow can build these on GitHub-hosted
+Windows/macOS runners and attach them to a release. It is currently deferred and
+runs only when started manually (Actions tab -> Run workflow).
 
 ## Files
 
 - `moodle_downloader_gui.py` - the application (Tkinter GUI + Playwright + ffmpeg)
 - `build_appimage.sh` - Linux AppImage build script
-- `build_desktop.py` - Windows/macOS build script (PyInstaller)
-- `.github/workflows/release.yml` - CI that builds and publishes Win/macOS releases
+- `build_desktop.py` - Windows/macOS build script (PyInstaller); not yet released
+- `.github/workflows/release.yml` - manual CI for Win/macOS releases (deferred)
 - `LICENSE` - MIT license
 
 The built binaries are large (they bundle Chromium, ffmpeg and Python) and are

@@ -1,14 +1,14 @@
 name: Build desktop releases (Windows & macOS)
 
 # Builds the self-contained Windows and macOS apps and attaches them to a
-# GitHub Release. Runs automatically when you push a tag like v1.2.3, and can
-# also be started by hand (Actions tab -> Run workflow) to attach assets to an
-# existing release such as v1.0.0.
+# GitHub Release.
+#
+# Status: deferred. These builds are not published yet. The workflow is kept as
+# the ready-to-use recipe for when Windows/macOS releases are picked up again.
+# It only runs when started by hand (Actions tab -> Run workflow) - it is NOT
+# triggered automatically on tags, so cutting a release tag won't start it.
 
 on:
-  push:
-    tags:
-      - "v*"
   workflow_dispatch:
     inputs:
       tag:
