@@ -45,16 +45,32 @@ The captured cookies/headers are passed to ffmpeg so that login-protected stream
 work too. If a page exposes several `.m3u8` links (e.g. different qualities) they
 all appear as separate rows. You can also paste a link manually via "Add".
 
-## AppImage (recommended, portable)
+## Download
 
-The AppImage bundles Python, Chromium (including all of Chromium's own libraries)
-and ffmpeg - nothing needs to be installed, just a normal Linux desktop with a
-compatible glibc:
+Grab the build for your OS from the [latest release](https://github.com/Zogl/moodle-video-downloader/releases/latest).
+Every build is self-contained (bundles Python, Chromium and ffmpeg) - nothing
+needs to be installed.
+
+### Linux (AppImage)
 
 ```bash
 chmod +x Moodle_Video_Downloader-x86_64.AppImage
 ./Moodle_Video_Downloader-x86_64.AppImage
 ```
+
+### Windows
+
+Download `MoodleVideoDownloader-Windows-x64.zip`, unzip it, and run
+`MoodleVideoDownloader.exe`. The app is unsigned, so Windows SmartScreen may warn
+on first launch - choose "More info" -> "Run anyway".
+
+### macOS
+
+Download `MoodleVideoDownloader-macOS-x64.zip`, unzip it, and move
+`MoodleVideoDownloader.app` to Applications. The app is unsigned, so on first
+launch right-click it and choose "Open" (or run
+`xattr -dr com.apple.quarantine MoodleVideoDownloader.app`). The macOS build is
+x86_64 and runs on Apple Silicon via Rosetta.
 
 ## Without the AppImage (development)
 
@@ -65,7 +81,9 @@ playwright install chromium
 python3 moodle_downloader_gui.py
 ```
 
-## Building the AppImage yourself
+## Building yourself
+
+Linux (AppImage):
 
 ```bash
 ./build_appimage.sh
@@ -77,15 +95,27 @@ FUSE and internet access. The script downloads a relocatable Python
 ffmpeg's complete shared-library closures (verified for completeness), and
 packages everything with `appimagetool`.
 
+Windows / macOS (run on the target OS):
+
+```bash
+pip install playwright pyinstaller
+python build_desktop.py   # output in dist/
+```
+
+The Windows and macOS releases are built automatically on GitHub-hosted runners
+by `.github/workflows/release.yml`: push a tag like `v1.2.3` (or run the workflow
+by hand against an existing tag) and the built apps are attached to that release.
+
 ## Files
 
 - `moodle_downloader_gui.py` - the application (Tkinter GUI + Playwright + ffmpeg)
-- `build_appimage.sh` - build script for the AppImage
+- `build_appimage.sh` - Linux AppImage build script
+- `build_desktop.py` - Windows/macOS build script (PyInstaller)
+- `.github/workflows/release.yml` - CI that builds and publishes Win/macOS releases
 - `LICENSE` - MIT license
 
-The built `Moodle_Video_Downloader-x86_64.AppImage` is produced by the build
-script and is intentionally not committed (it is large and bundles Chromium,
-ffmpeg and Python); publish it as a GitHub Release if you want to share it.
+The built binaries are large (they bundle Chromium, ffmpeg and Python) and are
+intentionally not committed; they are published as GitHub Release assets.
 
 ## License
 

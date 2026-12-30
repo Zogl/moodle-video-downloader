@@ -33,6 +33,7 @@ Chromium's own libraries), so no system packages are needed.
 
 import os
 import re
+import sys
 import queue
 import shlex
 import shutil
@@ -43,11 +44,50 @@ from tkinter import filedialog, messagebox, ttk
 from urllib.parse import urlparse
 
 
+def _bundle_dir() -> str | None:
+    """Resource directory when running as a PyInstaller bundle, else None.
+    Used by the packaged Windows/macOS builds to locate bundled binaries."""
+    if getattr(sys, "frozen", False):
+        return getattr(sys, "_MEIPASS", os.path.dirname(sys.executable))
+    return None
+
+
+def _bundled_ffmpeg() -> str | None:
+    """Path to an ffmpeg binary shipped inside the bundle, if present."""
+    base = _bundle_dir()
+    if not base:
+        return None
+    exe = "ffmpeg.exe" if os.name == "nt" else "ffmpeg"
+    for cand in (os.path.join(base, "ffmpeg", exe), os.path.join(base, exe)):
+        if os.path.exists(cand):
+            return cand
+    return None
+
+
+def configure_bundled_runtime() -> None:
+    """When frozen (PyInstaller), point Playwright at the Chromium bundled next to
+    the app and expose the bundled ffmpeg, so the packaged Windows/macOS app is
+    self-contained. A no-op when running from source."""
+    base = _bundle_dir()
+    if not base:
+        return
+    browsers = os.path.join(base, "ms-playwright")
+    if os.path.isdir(browsers) and not os.environ.get("PLAYWRIGHT_BROWSERS_PATH"):
+        os.environ["PLAYWRIGHT_BROWSERS_PATH"] = browsers
+    ff = _bundled_ffmpeg()
+    if ff and not os.environ.get("MDL_FFMPEG"):
+        os.environ["MDL_FFMPEG"] = ff
+
+
 def find_ffmpeg() -> str | None:
-    """Locate ffmpeg: environment variable first (AppImage), then PATH."""
+    """Locate ffmpeg: environment variable first (AppImage), then a bundled copy
+    (PyInstaller Windows/macOS build), then PATH."""
     env = os.environ.get("MDL_FFMPEG")
     if env and os.path.exists(env):
         return env
+    bundled = _bundled_ffmpeg()
+    if bundled:
+        return bundled
     return shutil.which("ffmpeg")
 
 
@@ -1233,6 +1273,7 @@ class MoodleDownloaderGUI:
 
 
 def main() -> None:
+    configure_bundled_runtime()
     root = tk.Tk()
     MoodleDownloaderGUI(root)
     root.mainloop()
